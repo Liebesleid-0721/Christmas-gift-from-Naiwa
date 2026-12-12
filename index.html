@@ -6205,14 +6205,15 @@
       const mochiItems = [];
       const mochiHitMeshes = [];
 
+      const MOCHI_SLOT_TOTAL = 81; // 形态槽位总数 = 初始奶娃数，保证每种形状都能铺满整圈
       const MOCHI_TIERS = [
-        { hNorm: 0.080, count: 15, scale: 1.24 },
-        { hNorm: 0.205, count: 13, scale: 1.18 },
-        { hNorm: 0.335, count: 11, scale: 1.12 },
-        { hNorm: 0.465, count: 9,  scale: 1.06 },
-        { hNorm: 0.595, count: 7,  scale: 1.00 },
-        { hNorm: 0.720, count: 5,  scale: 0.94 },
-        { hNorm: 0.835, count: 4,  scale: 0.88 }
+        { hNorm: 0.080, count: 19, scale: 1.24 },
+        { hNorm: 0.205, count: 16, scale: 1.18 },
+        { hNorm: 0.335, count: 14, scale: 1.12 },
+        { hNorm: 0.465, count: 11, scale: 1.06 },
+        { hNorm: 0.595, count: 9,  scale: 1.00 },
+        { hNorm: 0.720, count: 6,  scale: 0.94 },
+        { hNorm: 0.835, count: 6,  scale: 0.88 }
       ];
 
       function computeModeSlots(idx, totalEst, hangSlot) {
@@ -6290,7 +6291,7 @@
           mirrorGroup.add(mirrorSprite);
         }
 
-        const slots = computeModeSlots(idx, 76, hangSlot);
+        const slots = computeModeSlots(idx, MOCHI_SLOT_TOTAL, hangSlot);
 
         const item = {
           index: idx,
