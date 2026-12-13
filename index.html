@@ -3740,7 +3740,8 @@
       margin-bottom: 14px;
     }
 
-    #vinylListBtn {
+    #vinylListBtn,
+    #vinylLoopBtn {
       width: 26px;
       height: 26px;
       flex: 0 0 26px;
@@ -3755,7 +3756,9 @@
       transition: all 0.25s ease;
     }
     #vinylListBtn:hover,
-    #vinylListBtn.is-open {
+    #vinylListBtn.is-open,
+    #vinylLoopBtn:hover,
+    #vinylLoopBtn.is-on {
       color: #fff;
       border-color: rgba(230, 207, 163, 0.6);
     }
@@ -3766,6 +3769,15 @@
       stroke: currentColor;
       stroke-width: 1.8;
       stroke-linecap: round;
+    }
+    #vinylLoopTag {
+      font-size: 8.5px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      font-family: "SF Mono", "Consolas", monospace;
+    }
+    #vinylLoopBtn.is-on #vinylLoopTag {
+      color: rgba(230, 207, 163, 0.95);
     }
     .vinyl-playlist {
       position: absolute;
@@ -4065,6 +4077,9 @@
       <span class="vinyl-kicker">NOW PLAYING</span>
       <span id="vinylTrackName">Mistletoe</span>
     </div>
+    <button id="vinylLoopBtn" type="button" class="is-on" aria-label="播放循环模式" aria-pressed="true" title="循环播放：全部歌曲">
+      <span id="vinylLoopTag">ALL</span>
+    </button>
     <button id="vinylListBtn" type="button" aria-label="播放列表" aria-expanded="false">
       <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="15" y2="17"/></svg>
     </button>
@@ -6505,12 +6520,11 @@
       const greetingCards3D = [];
       const greetingCardHits = [];
       const CARD_TEMPLATES = [
-        { to: '', title: 'To zsk:', body: '平安喜乐，万事顺遂✨', from: 'zjy', paper: 'custard' },
-        { to: '', title: 'To zsk:', body: '圣诞的魔法让寒冷消散留下温暖吧~', from: 'zjy', paper: 'blush' },
-        { to: '', title: 'To zsk:', body: '岁末清欢，所念皆安。', from: 'zjy', paper: 'mint' },
-        { to: '', title: 'To zsk:', body: 'Merry Christmas!\nHappy Birthday!', from: 'zjy', paper: 'velvet' },
-        { to: '', title: 'To zsk:', body: '同看一树星垂，共赴来岁春归。', from: 'zjy', paper: 'custard' },
-        { to: '', title: 'To zsk:', body: 'zsk讨厌鬼。\n算了，zsk天天开心。', from: 'zjy', paper: 'blush' }
+        { to: '', title: 'To my dearest：', body: '平安喜乐，万事顺遂✨', from: 'zjy', paper: 'custard' },
+        { to: '', title: 'To my dearest：', body: '圣诞的魔法让寒冷消散留下温暖吧~', from: 'zjy', paper: 'blush' },
+        { to: '', title: 'To my dearest：', body: '岁末清欢，所念皆安。', from: 'zjy', paper: 'mint' },
+        { to: '', title: 'To my dearest：', body: 'Merry Christmas!\nHappy Birthday!', from: 'zjy', paper: 'velvet' },
+        { to: '', title: 'To my dearest：', body: '同看一树星垂，共赴来岁春归。', from: 'zjy', paper: 'custard' }
       ];
 
       function create3DHangingGreetingCard(data) {
@@ -6610,7 +6624,7 @@
         c.fillStyle = pal.ink;
         c.textAlign = 'left';
         c.font = '600 20px "PingFang SC", "Songti SC", "Microsoft YaHei", serif';
-        c.fillText(data.title || 'To zsk:', 42, 64);
+        c.fillText(data.title || 'To my dearest：', 42, 64);
         c.globalAlpha = 0.35;
         c.fillRect(42, 80, 96, 1.2);
         c.globalAlpha = 1;
@@ -10685,6 +10699,8 @@
       const disc = document.getElementById('vinylDisc');
       const nameEl = document.getElementById('vinylTrackName');
       const listBtn = document.getElementById('vinylListBtn');
+      const loopBtn = document.getElementById('vinylLoopBtn');
+      const loopTag = document.getElementById('vinylLoopTag');
       const listEl = document.getElementById('vinylPlaylist');
       const TRACKS = [
         { title: 'Mistletoe', src: 'mistletoe.mp3' },
@@ -10694,7 +10710,8 @@
         { title: 'Merry Christmas Mr.Lawrence', src: 'merry-christmas-mr-lawrence.mp3' },
         { title: 'Snowman', src: 'snowman.mp3' },
         { title: 'Christmas List', src: 'christmas-list.m4a' },
-        { title: '圣诞结', src: 'sheng-dan-jie.mp3' }
+        { title: '圣诞结', src: 'sheng-dan-jie.mp3' },
+        { title: '첫 눈 (初雪)', src: 'first-snow.mp3' }
       ];
       if (!audio || !player) return;
       let idx = 0;
@@ -10715,7 +10732,36 @@
       }
       audio.addEventListener('play', () => markPlaying(true));
       audio.addEventListener('pause', () => markPlaying(false));
+      // 循环模式：'all' 列表循环（播完自动下一首，最后一首接回第一首）；'one' 单曲循环
+      let loopMode = 'all';
+      try { if (localStorage.getItem('mochi_loop_mode') === 'one') loopMode = 'one'; } catch (_) {}
+      function paintLoopMode() {
+        const one = loopMode === 'one';
+        if (loopTag) loopTag.textContent = one ? '1' : 'ALL';
+        if (loopBtn) {
+          loopBtn.classList.toggle('is-on', one);
+          loopBtn.setAttribute('aria-pressed', one ? 'true' : 'false');
+          loopBtn.setAttribute('aria-label', one ? '单曲循环' : '列表循环');
+          loopBtn.title = one ? '循环播放：单曲循环' : '循环播放：全部歌曲';
+        }
+      }
+      paintLoopMode();
+      if (loopBtn) {
+        loopBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          loopMode = loopMode === 'one' ? 'all' : 'one';
+          try { localStorage.setItem('mochi_loop_mode', loopMode); } catch (_) {}
+          paintLoopMode();
+        });
+      }
+
       audio.addEventListener('ended', () => {
+        if (loopMode === 'one') {
+          audio.currentTime = 0;
+          const p = audio.play();
+          if (p && p.catch) p.catch(() => {});
+          return;
+        }
         load(idx + 1);
         audio.play().catch(() => {});
       });
